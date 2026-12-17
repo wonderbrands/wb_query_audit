@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_query_audit_reverse_wizard_form" model="ir.ui.view">
+        <field name="name">query.audit.reverse.wizard.form</field>
+        <field name="model">query.audit.reverse.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Búsqueda Inversa por Documento">
+                <group>
+                    <field name="model_name"/>
+                    <field name="sale_order_id" invisible="model_name != 'sale.order'"/>
+                    <field name="account_move_id" invisible="model_name != 'account.move'"/>
+                    <field name="record_id"/>
+                </group>
+                <footer>
+                    <button name="action_search" string="Buscar Consultas" type="object" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_query_audit_reverse_wizard" model="ir.actions.act_window">
+        <field name="name">Búsqueda Inversa por Documento</field>
+        <field name="res_model">query.audit.reverse.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_query_audit_reverse_wizard"
+              name="Búsqueda Inversa por Documento"
+              parent="menu_query_audit_root"
+              action="action_query_audit_reverse_wizard"
+              sequence="20"/>
+</odoo>

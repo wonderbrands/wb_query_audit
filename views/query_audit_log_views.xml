@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_query_audit_log_list" model="ir.ui.view">
+        <field name="name">query.audit.log.list</field>
+        <field name="model">query.audit.log</field>
+        <field name="arch" type="xml">
+            <list string="Auditoría de Consultas"
+                  create="0" edit="0" delete="0"
+                  decoration-danger="alert_level == 'high'"
+                  decoration-warning="alert_level == 'medium'">
+                <field name="event_date"/>
+                <field name="user_id"/>
+                <field name="ip_address"/>
+                <field name="channel"/>
+                <field name="model_name"/>
+                <field name="method"/>
+                <field name="returned_count"/>
+                <field name="total_count"/>
+                <field name="call_count"/>
+                <field name="has_amount"/>
+                <field name="alert_level" widget="badge"
+                       decoration-danger="alert_level == 'high'"
+                       decoration-warning="alert_level == 'medium'"
+                       decoration-muted="alert_level == 'none'"/>
+                <field name="exported_externally" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_query_audit_log_form" model="ir.ui.view">
+        <field name="name">query.audit.log.form</field>
+        <field name="model">query.audit.log</field>
+        <field name="arch" type="xml">
+            <form string="Detalle de Auditoría" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group string="Origen">
+                            <field name="event_date"/>
+                            <field name="user_id"/>
+                            <field name="channel"/>
+                            <field name="ip_address"/>
+                            <field name="session_identifier"/>
+                            <field name="user_agent"/>
+                        </group>
+                        <group string="Operación">
+                            <field name="model_name"/>
+                            <field name="method"/>
+                            <field name="alert_level"/>
+                            <field name="has_amount"/>
+                            <field name="call_count"/>
+                            <field name="exported_externally"/>
+                        </group>
+                    </group>
+                    <group string="Volumen y Paginación">
+                        <group>
+                            <field name="returned_count"/>
+                            <field name="total_count"/>
+                        </group>
+                        <group>
+                            <field name="limit"/>
+                            <field name="offset"/>
+                        </group>
+                    </group>
+                    <group string="Parámetros de Consulta">
+                        <field name="domain"/>
+                        <field name="sort_order"/>
+                        <field name="group_by"/>
+                        <field name="field_names"/>
+                        <field name="record_ids"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_query_audit_log_search" model="ir.ui.view">
+        <field name="name">query.audit.log.search</field>
+        <field name="model">query.audit.log</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Auditoría">
+                <field name="user_id"/>
+                <field name="ip_address"/>
+                <field name="model_name"/>
+                <field name="method"/>
+                <field name="domain"/>
+                <filter name="alert_high" string="Alerta Alta" domain="[('alert_level', '=', 'high')]"/>
+                <filter name="alert_medium" string="Alerta Media" domain="[('alert_level', '=', 'medium')]"/>
+                <filter name="exports" string="Exportaciones Excel/CSV" domain="[('channel', 'in', ('export_xlsx', 'export_csv'))]"/>
+                <filter name="with_amount" string="Incluye Montos" domain="[('has_amount', '=', True)]"/>
+                <filter name="api_calls" string="Llamadas API" domain="[('channel', 'in', ('xmlrpc', 'jsonrpc'))]"/>
+                <separator/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_user" string="Usuario" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_model" string="Modelo" context="{'group_by': 'model_name'}"/>
+                    <filter name="group_channel" string="Canal" context="{'group_by': 'channel'}"/>
+                    <filter name="group_alert" string="Nivel de Alerta" context="{'group_by': 'alert_level'}"/>
+                    <filter name="group_day" string="Día" context="{'group_by': 'event_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_query_audit_log_pivot" model="ir.ui.view">
+        <field name="name">query.audit.log.pivot</field>
+        <field name="model">query.audit.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Resumen de Auditoría">
+                <field name="user_id" type="row"/>
+                <field name="channel" type="col"/>
+                <field name="returned_count" type="measure"/>
+                <field name="call_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_query_audit_log" model="ir.actions.act_window">
+        <field name="name">Registros de Auditoría</field>
+        <field name="res_model">query.audit.log</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="view_query_audit_log_search"/>
+    </record>
+
+    <menuitem id="menu_query_audit_root"
+              name="Auditoría de Consultas"
+              groups="wb_query_audit.group_query_audit_reader"
+              sequence="95"/>
+
+    <menuitem id="menu_query_audit_log"
+              name="Registros de Auditoría"
+              parent="menu_query_audit_root"
+              action="action_query_audit_log"
+              sequence="10"/>
+</odoo>

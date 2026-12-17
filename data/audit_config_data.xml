@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="param_wb_query_audit_enabled" model="ir.config_parameter">
+            <field name="key">wb_query_audit.enabled</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_wb_query_audit_pg_screen" model="ir.config_parameter">
+            <field name="key">wb_query_audit.pg_store_screen</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_wb_query_audit_pg_api" model="ir.config_parameter">
+            <field name="key">wb_query_audit.pg_store_api</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_wb_query_audit_kafka_enabled" model="ir.config_parameter">
+            <field name="key">wb_query_audit.kafka_enabled</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_wb_query_audit_kafka_topic" model="ir.config_parameter">
+            <field name="key">wb_query_audit.kafka_topic</field>
+            <field name="value">odoo.query.audit</field>
+        </record>
+        <record id="param_wb_query_audit_alert_export_min" model="ir.config_parameter">
+            <field name="key">wb_query_audit.alert_export_min_records</field>
+            <field name="value">200</field>
+        </record>
+        <record id="param_wb_query_audit_alert_api_single" model="ir.config_parameter">
+            <field name="key">wb_query_audit.alert_api_single_row_threshold</field>
+            <field name="value">200</field>
+        </record>
+        <record id="param_wb_query_audit_alert_pagination" model="ir.config_parameter">
+            <field name="key">wb_query_audit.alert_pagination_streak</field>
+            <field name="value">10</field>
+        </record>
+        <record id="param_wb_query_audit_retention_days" model="ir.config_parameter">
+            <field name="key">wb_query_audit.retention_days</field>
+            <field name="value">180</field>
+        </record>
+
+        <record id="ir_cron_flush_query_audit_api_buffer" model="ir.cron">
+            <field name="name">Auditoría de Consultas: Flush Buffer API</field>
+            <field name="model_id" ref="model_query_audit_log"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_flush_api_buffer()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_cleanup_query_audit_logs" model="ir.cron">
+            <field name="name">Auditoría de Consultas: Limpieza Retención (180d)</field>
+            <field name="model_id" ref="model_query_audit_log"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_cleanup_old_logs()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

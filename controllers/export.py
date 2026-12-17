@@ -48,7 +48,7 @@ try:
 
         @http.route(
             '/wmds/v2/engine/export_order_channel_excel',
-            type='http',
+            type='json',
             auth='user',
             methods=['POST'],
             csrf=False,

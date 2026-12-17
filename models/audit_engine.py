@@ -41,6 +41,8 @@ _PAGINATION_LOCK = threading.Lock()
 _PAGINATION_STATE = {}
 _PAGINATION_TTL_SECONDS = 900.0
 
+_RPC_CONTEXT = threading.local()
+
 
 def _get_param(env, key, default=''):
     return env['ir.config_parameter'].sudo().get_param(key, default=default)
@@ -80,6 +82,8 @@ def is_model_audited(env, model_name, scope='screen'):
 
 
 def get_client_ip():
+    if getattr(_RPC_CONTEXT, 'active', False):
+        return getattr(_RPC_CONTEXT, 'ip', '') or ''
     if not request:
         return ''
     try:
@@ -92,6 +96,8 @@ def get_client_ip():
 
 
 def get_user_agent():
+    if getattr(_RPC_CONTEXT, 'active', False):
+        return getattr(_RPC_CONTEXT, 'ua', '') or ''
     if not request:
         return ''
     try:
@@ -112,6 +118,8 @@ def get_session_prefix(channel):
 
 
 def _detect_api_channel():
+    if getattr(_RPC_CONTEXT, 'active', False):
+        return getattr(_RPC_CONTEXT, 'channel', 'xmlrpc') or 'xmlrpc'
     if not request:
         return 'xmlrpc'
     try:
@@ -546,3 +554,67 @@ def audit_api_call(cr, uid, model_name, method, args, kw, result):
         flush_api_buffer(env, force_all=False)
     except Exception:
         _logger.exception("wb_query_audit: fallo en audit_api_call")
+
+
+def ensure_execute_cr_wrapped():
+    """Envuelve dispatch_rpc y execute_cr de forma idempotente en el worker actual."""
+    import functools
+    import odoo.http as odoo_http
+    import odoo.service.model as odoo_service_model
+
+    if not getattr(odoo_http.dispatch_rpc, '_wb_query_audit_wrapped', False):
+        original_dispatch_rpc = odoo_http.dispatch_rpc
+
+        @functools.wraps(original_dispatch_rpc)
+        def audited_dispatch_rpc(service_name, method, params):
+            if service_name != 'object':
+                return original_dispatch_rpc(service_name, method, params)
+
+            ip = ''
+            ua = ''
+            channel = 'xmlrpc'
+            try:
+                if request:
+                    fwd = request.httprequest.headers.get('X-Forwarded-For') or ''
+                    ip = fwd.split(',')[0].strip() if fwd else (request.httprequest.remote_addr or '')
+                    ua = (request.httprequest.headers.get('User-Agent') or '')[:256]
+                    channel = 'jsonrpc' if 'jsonrpc' in (request.httprequest.path or '') else 'xmlrpc'
+            except Exception:
+                pass
+
+            _RPC_CONTEXT.active = True
+            _RPC_CONTEXT.ip = ip
+            _RPC_CONTEXT.ua = ua
+            _RPC_CONTEXT.channel = channel
+            try:
+                return original_dispatch_rpc(service_name, method, params)
+            finally:
+                _RPC_CONTEXT.active = False
+                _RPC_CONTEXT.ip = ''
+                _RPC_CONTEXT.ua = ''
+                _RPC_CONTEXT.channel = 'xmlrpc'
+
+        audited_dispatch_rpc._wb_query_audit_wrapped = True
+        odoo_http.dispatch_rpc = audited_dispatch_rpc
+        try:
+            import odoo.addons.base.controllers.rpc as odoo_rpc_ctrl
+            odoo_rpc_ctrl.dispatch_rpc = audited_dispatch_rpc
+        except Exception:
+            pass
+
+    if not getattr(odoo_service_model.execute_cr, '_wb_query_audit_wrapped', False):
+        original_execute_cr = odoo_service_model.execute_cr
+
+        @functools.wraps(original_execute_cr)
+        def audited_execute_cr(cr, uid, obj, method, *args, **kw):
+            result = original_execute_cr(cr, uid, obj, method, *args, **kw)
+            if method in READ_METHODS and getattr(_RPC_CONTEXT, 'active', False):
+                try:
+                    audit_api_call(cr, uid, obj, method, args, kw, result)
+                except Exception:
+                    _logger.exception("Error inesperado en hook de auditoría execute_cr")
+            return result
+
+        audited_execute_cr._wb_query_audit_wrapped = True
+        odoo_service_model.execute_cr = audited_execute_cr
+        _logger.info("wb_query_audit: dispatch_rpc y execute_cr envueltos en worker actual")

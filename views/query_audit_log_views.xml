@@ -65,7 +65,7 @@
                         <field name="domain"/>
                         <field name="sort_order"/>
                         <field name="group_by"/>
-                        <field name="field_names"/>
+                        <field name="field_names" invisible="method == 'web_read'"/>
                         <field name="record_ids"/>
                     </group>
                 </sheet>
@@ -88,6 +88,9 @@
                 <filter name="exports" string="Exportaciones Excel/CSV" domain="[('channel', 'in', ('export_xlsx', 'export_csv'))]"/>
                 <filter name="with_amount" string="Incluye Montos" domain="[('has_amount', '=', True)]"/>
                 <filter name="api_calls" string="Llamadas API" domain="[('channel', 'in', ('xmlrpc', 'jsonrpc'))]"/>
+                <separator/>
+                <filter name="exclude_whitelist" string="Sin Whitelist" domain="[('is_whitelisted', '=', False)]"/>
+                <filter name="only_whitelist" string="Whitelist" domain="[('is_whitelisted', '=', True)]"/>
                 <separator/>
                 <group expand="0" string="Agrupar por">
                     <filter name="group_user" string="Usuario" context="{'group_by': 'user_id'}"/>
@@ -117,6 +120,7 @@
         <field name="name">Registros de Auditoría</field>
         <field name="res_model">query.audit.log</field>
         <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'search_default_exclude_whitelist': 1}</field>
         <field name="search_view_id" ref="view_query_audit_log_search"/>
     </record>
 

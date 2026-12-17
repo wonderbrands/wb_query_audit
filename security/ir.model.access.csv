@@ -1,4 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_query_audit_log_reader,query.audit.log reader,model_query_audit_log,wb_query_audit.group_query_audit_reader,1,0,0,0
 access_query_audit_model_reader,query.audit.model config,model_query_audit_model,wb_query_audit.group_query_audit_reader,1,1,1,1
+access_query_audit_whitelist_reader,query.audit.whitelist config,model_query_audit_whitelist,wb_query_audit.group_query_audit_reader,1,1,1,1
 access_query_audit_reverse_wizard_reader,query.audit.reverse.wizard reader,model_query_audit_reverse_wizard,wb_query_audit.group_query_audit_reader,1,1,1,1
+access_query_audit_config_wizard_reader,query.audit.config.wizard config,model_query_audit_config_wizard,wb_query_audit.group_query_audit_reader,1,1,1,1

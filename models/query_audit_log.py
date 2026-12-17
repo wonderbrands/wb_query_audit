@@ -63,6 +63,23 @@ class QueryAuditLog(models.Model):
         index=True,
         readonly=True,
     )
+    is_whitelisted = fields.Boolean(
+        string='Whitelist',
+        compute='_compute_is_whitelisted',
+        search='_search_is_whitelisted',
+    )
+
+    def _compute_is_whitelisted(self):
+        wl_ids = set(self.env['query.audit.whitelist']._get_whitelisted_user_ids())
+        for rec in self:
+            rec.is_whitelisted = bool(rec.user_id and rec.user_id.id in wl_ids)
+
+    @api.model
+    def _search_is_whitelisted(self, operator, value):
+        wl_ids = self.env['query.audit.whitelist']._get_whitelisted_user_ids()
+        if (operator == '=' and value) or (operator == '!=' and not value):
+            return [('user_id', 'in', wl_ids)] if wl_ids else [('id', '=', 0)]
+        return ['|', ('user_id', '=', False), ('user_id', 'not in', wl_ids)] if wl_ids else []
 
     def init(self):
         super().init()

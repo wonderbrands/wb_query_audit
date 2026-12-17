@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_query_audit_config_wizard_form" model="ir.ui.view">
+        <field name="name">query.audit.config.wizard.form</field>
+        <field name="model">query.audit.config.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Configuración de Auditoría">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="audit_enabled">
+                        <strong>Módulo apagado universalmente:</strong> no se registrarán consultas ni exportaciones en pantalla, API ni Kafka hasta volver a activarlo.
+                    </div>
+                    <group string="Estado General">
+                        <field name="audit_enabled" widget="boolean_toggle"/>
+                    </group>
+                    <group>
+                        <group string="Almacenamiento y Kafka">
+                            <field name="pg_store_screen" widget="boolean_toggle"/>
+                            <field name="pg_store_api" widget="boolean_toggle"/>
+                            <field name="kafka_enabled" widget="boolean_toggle"/>
+                            <field name="kafka_topic" invisible="not kafka_enabled"/>
+                        </group>
+                        <group string="Umbrales y Retención">
+                            <field name="alert_export_min_records"/>
+                            <field name="alert_api_single_row_threshold"/>
+                            <field name="alert_pagination_streak"/>
+                            <field name="retention_days"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_save" string="Guardar" type="object" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_query_audit_config" model="ir.actions.act_window">
+        <field name="name">Configuración</field>
+        <field name="res_model">query.audit.config.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_query_audit_config"
+              name="Configuración"
+              parent="menu_query_audit_root"
+              action="action_query_audit_config"
+              sequence="40"/>
+</odoo>

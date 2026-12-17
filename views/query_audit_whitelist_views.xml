@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_query_audit_whitelist_list" model="ir.ui.view">
+        <field name="name">query.audit.whitelist.list</field>
+        <field name="model">query.audit.whitelist</field>
+        <field name="arch" type="xml">
+            <list string="Whitelist" editable="bottom">
+                <field name="user_id" options="{'no_create': True}"/>
+                <field name="login"/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_query_audit_whitelist_search" model="ir.ui.view">
+        <field name="name">query.audit.whitelist.search</field>
+        <field name="model">query.audit.whitelist</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Whitelist">
+                <field name="user_id"/>
+                <field name="login"/>
+                <filter name="inactive" string="Inactivos" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_query_audit_whitelist" model="ir.actions.act_window">
+        <field name="name">Whitelist</field>
+        <field name="res_model">query.audit.whitelist</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_query_audit_whitelist_search"/>
+    </record>
+
+    <menuitem id="menu_query_audit_whitelist"
+              name="Whitelist"
+              parent="menu_query_audit_root"
+              action="action_query_audit_whitelist"
+              sequence="35"/>
+</odoo>
